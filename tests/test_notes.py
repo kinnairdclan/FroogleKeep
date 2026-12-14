@@ -145,7 +145,21 @@ def test_view_dialog(auth_client, note_id):
     html = auth_client.get(f"/notes/{nid}").get_data(as_text=True)
     assert '<iframe class="note-frame" src="/notes/' in html
     assert f'/notes/{nid}/raw?v=' in html
-    assert 'aria-pressed="true"' in html and "No tags" in html
+    assert 'aria-pressed="true"' in html
+    assert "tag-editor" not in html and "No tags" not in html and "Tags:" not in html  # untagged
+
+
+def test_tags_only_in_edit(auth_client, note_id):
+    nid = note_id(G)
+    add_tags(auth_client, nid, "food")
+    add_tags(auth_client, nid, "weekly list")
+    view = auth_client.get(f"/notes/{nid}").get_data(as_text=True)
+    assert "tag-editor" not in view and 'class="tag' not in view  # no pills, no editing
+    assert " · Tags: food, weekly list</p>" in view  # just their names, in the grey line
+    edit_html = auth_client.get(f"/notes/{nid}/edit").get_data(as_text=True)
+    assert "Tags: food" not in edit_html  # Edit shows the editor instead
+    edit_html = auth_client.get(f"/notes/{nid}/edit").get_data(as_text=True)
+    assert '<div class="tag-editor">' in edit_html and ">food<" in edit_html
 
 
 def test_raw_is_plain_text(auth_client, note_id):
@@ -243,10 +257,14 @@ def test_non_utf8_is_view_only(auth_client, data_root):
 
 # ---- delete ----------------------------------------------------------------
 
-@pytest.mark.parametrize("mode", ["", "/edit"])
-def test_delete_button_in_view_and_edit(auth_client, note_id, mode):
+def test_delete_button_in_edit_only(auth_client, note_id, data_root):
     nid = note_id(G)
-    html = auth_client.get(f"/notes/{nid}{mode}").get_data(as_text=True)
+    assert "hx-delete" not in auth_client.get(f"/notes/{nid}").get_data(as_text=True)  # not in View
+    (data_root / "latin1.txt").write_bytes(b"caf\xe9")  # Edit without an editor still has it
+    listed(auth_client)
+    raw_edit = auth_client.get(f"/notes/{note_id('Uncategorized/latin1.txt')}/edit").get_data(as_text=True)
+    assert "isn" in raw_edit and 'class="danger push"' in raw_edit
+    html = auth_client.get(f"/notes/{nid}/edit").get_data(as_text=True)
     assert f'class="danger' in html and f'hx-delete="/notes/{nid}"' in html
     assert "hx-confirm=\"Delete Uncategorized/groceries.txt? The file is removed from disk" in html
     # Not in the list itself: deleting only happens from a note's dialog
@@ -349,6 +367,41 @@ def test_create_when_uncategorized_is_blocked(auth_client, data_root, tmp_path, 
     assert not (tmp_path / "outside" / "first.txt").exists()
 
 
+def test_create_with_tags_files_in_first_tag(app, auth_client, data_root):
+    html = auth_client.post("/notes", data={"name": "plan", "tags": " Work , someday,work"}).get_data(as_text=True)
+    assert (data_root / "work" / "plan.txt").read_text() == ""
+    assert not (data_root / "Uncategorized" / "plan.txt").exists()
+    assert "<textarea" in html and ">work<" in html and ">someday<" in html  # edit mode, tagged
+    assert listed(auth_client, "someday") == ["work/plan.txt"]
+
+
+def test_create_into_existing_tag_folder_clash(auth_client, data_root):
+    (data_root / "food").mkdir()
+    (data_root / "food" / "list.txt").write_text("theirs")
+    html = auth_client.post("/notes", data={"name": "list", "tags": "food"}).get_data(as_text=True)
+    assert "“food” already has a file with that name" in html
+    assert 'value="food"' in html and 'value="list"' in html  # what was typed is kept
+    assert (data_root / "food" / "list.txt").read_text() == "theirs"
+
+
+@pytest.mark.parametrize("tags", ["a/b", ".hidden", "x" * 33])
+def test_create_with_bad_tags(auth_client, data_root, tags):
+    html = auth_client.post("/notes", data={"name": "plan", "tags": tags}).get_data(as_text=True)
+    assert "start with a dot" in html
+    assert not list(data_root.rglob("plan.txt"))
+
+
+def test_create_bad_name_keeps_tags(auth_client):
+    html = auth_client.post("/notes", data={"name": "a/b", "tags": "food"}).get_data(as_text=True)
+    assert "plain file name" in html and 'value="food"' in html
+
+
+def test_create_tag_folder_blocked(auth_client, data_root):
+    (data_root / "food").write_text("a file in the way")
+    html = auth_client.post("/notes", data={"name": "plan", "tags": "food"}).get_data(as_text=True)
+    assert "Couldn&#39;t create the note" in html and "is a file" in html
+
+
 @pytest.mark.parametrize("name", ["", "   ", ".hidden", "a/b", "a\\b", "tab\there", "x" * 129])
 def test_create_rejects_bad_names(auth_client, data_root, name):
     before = sorted(os.listdir(data_root / "Uncategorized"))
@@ -359,7 +412,7 @@ def test_create_rejects_bad_names(auth_client, data_root, name):
 
 def test_create_existing(auth_client, data_root):
     html = auth_client.post("/notes", data={"name": "groceries"}).get_data(as_text=True)
-    assert "Uncategorized already has a file with that name" in html
+    assert "“Uncategorized” already has a file with that name" in html
     assert (data_root / G).read_text() == "milk\neggs\n"
 
 
@@ -553,12 +606,14 @@ def test_tag_tab_completion_list(auth_client, note_id):
     g, w = note_id(G), note_id(W)
     add_tags(auth_client, g, "food, weekly, it's")
     add_tags(auth_client, w, "work")
-    html = auth_client.get(f"/notes/{w}").get_data(as_text=True)
+    html = auth_client.get(f"/notes/{w}/edit").get_data(as_text=True)
     assert "<datalist" not in html and " list=" not in html  # no suggestion dropdown
     assert tab_tags(html) == ["food", "it's", "weekly"]  # every tag in use, minus the note's own
-    # Refreshed with each tag change, in edit mode too
+    # Refreshed with each tag change
     assert tab_tags(add_tags(auth_client, w, "food").get_data(as_text=True)) == ["it's", "weekly"]
-    assert tab_tags(auth_client.get(f"/notes/{w}/edit").get_data(as_text=True)) == ["it's", "weekly"]
+    # The New note form offers every tag
+    new = auth_client.get("/notes/new").get_data(as_text=True)
+    assert tab_tags(new) == ["food", "it's", "weekly", "work"]
 
 
 def test_no_suggestions_on_note_name(auth_client):
@@ -594,8 +649,10 @@ def tag_rows(html):
     return rows
 
 
-def test_nav_links_to_tags(auth_client):
-    assert '<a href="/tags">Tags</a>' in auth_client.get("/").get_data(as_text=True)
+def test_nav_links(auth_client):
+    page = auth_client.get("/tags").get_data(as_text=True)
+    # Notes (the main page) to the left of Tags, then Log out
+    assert page.index('<a href="/">Notes</a>') < page.index('<a href="/tags">Tags</a>') < page.index("Log out")
 
 
 def test_tags_page_lists_tags_with_counts(auth_client, note_id):

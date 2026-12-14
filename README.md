@@ -52,6 +52,7 @@ own. The container user (`UID`/`GID`) must be able to write there.
 - In the tag box, Tab completes the tag you're typing to the first existing tag
   that starts with it (also after a comma). If what you typed is already a whole
   tag, or nothing matches, Tab moves on as usual. No suggestion dropdowns.
+- **Notes** (top bar) goes back to the main list.
 - **Tags** (top bar) lists every tag with how many notes use it. Its search
   filters the tags only. **View Notes** opens the notes list searched for that
   tag, which can also bring up notes whose file name contains it.
@@ -60,11 +61,13 @@ own. The container user (`UID`/`GID`) must be able to write there.
   with unsaved changes asks first. Saves are atomic (temp file, then rename). If
   the file changed on disk since you opened it, the save stops and asks you to
   save again to overwrite.
-- **Delete** is the red button at the bottom-left of a note's View/Edit dialog
+- **Delete** is the red button at the bottom-left of a note's Edit dialog
   (not in the list). After a confirmation it deletes the file from disk and the
   note's tags, then deletes any empty folders, as removing a tag does.
-- **New note** creates an empty `.txt` file in `Uncategorized/`. Type just the
-  name; `.txt` is added for you.
+- **New note** creates an empty `.txt` file. Type just the name; `.txt` is added
+  for you. Tags can be given here too: the first picks the folder, and with none
+  the note goes in `Uncategorized/`. After that, tags are added and removed in
+  the **Edit** dialog only; **View** just lists their names beside the size and date.
 
 ## Third-party assets
 

@@ -74,11 +74,11 @@ for (const type of ["keyup", "click", "focusin"]) {
   });
 }
 
-// Tab in the tag box completes the tag being typed (the text after the last
+// Tab in a tag box (Edit dialog, New note) completes the tag being typed (the text after the last
 // comma) to the first existing tag starting with it. With nothing to complete,
 // Tab moves focus as usual.
 document.addEventListener("keydown", (e) => {
-  const input = e.target.closest?.(".tag-add input[data-tags]");
+  const input = e.target.closest?.("input[data-tags]");
   if (!input || e.key !== "Tab" || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
   const cut = input.value.lastIndexOf(",") + 1;
   const typed = input.value.slice(cut).trim().toLowerCase();

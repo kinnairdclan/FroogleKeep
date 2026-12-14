@@ -16,6 +16,7 @@
       {%- if brand_subtitle %} <span class="brand-subtitle">({{ brand_subtitle }})</span>{% endif %}</a>
     {% if session.user %}
     <nav>
+      <a href="{{ url_for('notes.index') }}">Notes</a>
       <a href="{{ url_for('notes.tags') }}">Tags</a>
       <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

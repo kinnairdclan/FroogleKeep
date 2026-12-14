@@ -186,6 +186,16 @@ def normalize_tag(raw):
     return tag
 
 
+TAG_RULES = ("Tags can't contain “/” or “\\”, start with a dot, "
+             f"or be longer than {MAX_TAG} characters.")
+
+
+def parse_tags(raw):
+    """Normalised tags from comma-separated `raw`, in typed order; None if any is unusable."""
+    tags = [normalize_tag(t) for t in raw.split(",") if t.strip()]
+    return None if None in tags else tags
+
+
 def render_view(note_id):
     row, path = get_note(note_id)
     return render_template("partials/_note_view.html", note=note_view(row, path))
@@ -222,10 +232,11 @@ def index():
 
 # ---- create ----------------------------------------------------------------
 
-def _new_form(name="", error=None):
+def _new_form(name="", error=None, tags=""):
     if _is_note_file(name):  # shown beside the box already
         name = name[:-len(NOTE_EXT)]
-    return render_template("partials/_note_new.html", name=name, error=error, max_name=MAX_NAME)
+    return render_template("partials/_note_new.html", name=name, tags=tags, error=error,
+                           max_name=MAX_NAME)
 
 
 @bp.get("/notes/new")
@@ -238,27 +249,37 @@ def new():
 @login_required
 def create():
     name = request.form.get("name", "").strip()
+    raw_tags = request.form.get("tags", "").strip()
     if name and not _is_note_file(name):
         name += NOTE_EXT
     if (
         not name or len(name) > MAX_NAME or name.startswith(".")
         or any(c in name for c in "/\\") or any(c < " " or c == "\x7f" for c in name)
     ):
-        return _new_form(name, "Use a plain file name: no slashes, not starting with a dot.")
-    # New notes have no tags, so they start in Uncategorized
-    rel = os.path.join(UNCATEGORIZED, name)
+        return _new_form(name, "Use a plain file name: no slashes, not starting with a dot.",
+                         raw_tags)
+    tags = parse_tags(raw_tags)
+    if tags is None:
+        return _new_form(name, TAG_RULES, raw_tags)
+    # Filed like any note: in its first tag's folder, or Uncategorized without tags
+    folder = tags[0] if tags else UNCATEGORIZED
+    rel = os.path.join(folder, name)
     try:
-        folder = folder_path(UNCATEGORIZED)
+        path = os.path.join(folder_path(folder), name)
     except OSError as e:
-        return _new_form(name, f"Couldn't create the note: {e}")
+        return _new_form(name, f"Couldn't create the note: {e}", raw_tags)
     try:
-        with open(os.path.join(folder, name), "x", encoding="utf-8"):
+        with open(path, "x", encoding="utf-8"):
             pass
     except FileExistsError:
-        return _new_form(name, f"{UNCATEGORIZED} already has a file with that name.")
+        return _new_form(name, f"“{folder}” already has a file with that name.", raw_tags)
     sync()
-    row = get_db().execute("SELECT id FROM notes WHERE rel_path = ?", (rel,)).fetchone()
-    return render_edit(row["id"])
+    db = get_db()
+    note_id = db.execute("SELECT id FROM notes WHERE rel_path = ?", (rel,)).fetchone()["id"]
+    db.executemany("INSERT OR IGNORE INTO note_tags (note_id, tag) VALUES (?, ?)",
+                   [(note_id, t) for t in tags])
+    db.commit()
+    return render_edit(note_id)
 
 
 # ---- view / edit -----------------------------------------------------------
@@ -329,11 +350,9 @@ def delete(note_id):
 @login_required
 def add_tags(note_id):
     row, _path = get_note(note_id)
-    raw_tags = [t for t in request.form.get("tags", "").split(",") if t.strip()]
-    tags = [normalize_tag(t) for t in raw_tags]
-    if None in tags:
-        return render_tags(note_id, "Tags can't contain “/” or “\\”, start with a dot, "
-                           f"or be longer than {MAX_TAG} characters.")
+    tags = parse_tags(request.form.get("tags", ""))
+    if tags is None:
+        return render_tags(note_id, TAG_RULES)
     moved = False
     if tags and not tags_of(note_id):
         # The note's first tag: file it in that tag's folder, before tagging, so a

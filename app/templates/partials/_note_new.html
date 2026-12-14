@@ -8,6 +8,11 @@
                required autofocus autocomplete="off"><span class="muted">.txt</span>
       </span>
     </label>
+    <label>Tags <span class="muted">(optional, comma-separated; the first one is the folder)</span>
+      {# Tab completes from existing tags (app.js) #}
+      <input name="tags" value="{{ tags }}" placeholder="food, weekly" autocomplete="off"
+             data-tags='{{ known_tags()|tojson }}'>
+    </label>
     {% if error %}<p class="error">{{ error }}</p>{% endif %}
     <div class="dialog-actions">
       <button type="button" data-close-dialog>Cancel</button>

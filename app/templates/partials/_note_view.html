@@ -1,10 +1,8 @@
-{% from "partials/_note_delete.html" import delete_button %}
 <div class="dialog-body note">
   {% set mode = "view" %}{% include "partials/_note_head.html" %}
   {# The browser's own plain-text rendering of the file, untouched #}
   <iframe class="note-frame" src="{{ raw_url(note) }}" title="{{ note.name }}"></iframe>
   <div class="dialog-actions">
-    {{ delete_button(note, push=True) }}
     <a href="{{ raw_url(note) }}" target="_blank" rel="noopener">Open in new tab</a>
     <button data-close-dialog>Close</button>
   </div>

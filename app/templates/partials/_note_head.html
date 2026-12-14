@@ -8,5 +8,8 @@
             hx-get="{{ url_for('notes.edit', note_id=note.id) }}" hx-target="#note-dialog">Edit</button>
   </div>
 </div>
-<p class="muted">{{ note.size|filesize }} · Modified {{ note.mtime|datetime }}</p>
-{% include "partials/_tags.html" %}
+<p class="muted">{{ note.size|filesize }} · Modified {{ note.mtime|datetime }}
+  {#- View lists the tags as plain text; Edit has the tag editor below instead #}
+  {%- if mode == "view" and note.tags %} · Tags: {{ note.tags|join(", ") }}{% endif %}</p>
+{# Tags are changed in Edit only #}
+{% if mode == "edit" %}{% include "partials/_tags.html" %}{% endif %}
