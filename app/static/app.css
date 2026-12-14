@@ -1,0 +1,134 @@
+/* Adwaita Sans / Adwaita Mono: GNOME's UI fonts (SIL OFL, see fonts/LICENSE).
+   Subset to Latin to keep downloads small (see fonts/README); other scripts use
+   the fallback fonts. Sans keeps weights 400-700, the only ones used here. */
+@font-face { font-family: "Adwaita Sans"; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: local("Adwaita Sans"), url("fonts/AdwaitaSans-Regular.woff2") format("woff2");
+  unicode-range: U+0000-017F, U+0218-021B, U+02C6, U+02DA, U+02DC, U+0300-036F, U+2000-206F,
+    U+20AC, U+2122, U+2190-21FF, U+2212, U+FEFF, U+FFFD; }
+@font-face { font-family: "Adwaita Mono"; font-style: normal; font-weight: 400; font-display: swap;
+  src: local("Adwaita Mono"), url("fonts/AdwaitaMono-Regular.woff2") format("woff2");
+  unicode-range: U+0000-017F, U+0218-021B, U+02C6, U+02DA, U+02DC, U+0300-036F, U+2000-206F,
+    U+20AC, U+2122, U+2190-21FF, U+2212, U+FEFF, U+FFFD; }
+
+/* libadwaita palette */
+:root {
+  --bg: #fafafb; --surface: #ffffff; --headerbar: #ffffff; --text: rgb(0 0 6 / .8); --muted: rgb(0 0 6 / .55);
+  --border: rgb(0 0 6 / .1); --button: rgb(0 0 6 / .07); --button-hover: rgb(0 0 6 / .12);
+  --accent: #3584e4; --accent-fg: #0461be; --accent-text: #fff; --danger: #c01c28;
+  --ok: #1b8553; --warn: #9c6e03; --radius: 6px; --card-radius: 12px;
+  --font-sans: "Adwaita Sans", Cantarell, "Inter", system-ui, sans-serif;
+  --font-mono: "Adwaita Mono", "Source Code Pro", ui-monospace, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #222226; --surface: #2e2e32; --headerbar: #2e2e32; --text: #fff; --muted: rgb(255 255 255 / .55);
+    --border: rgb(255 255 255 / .1); --button: rgb(255 255 255 / .1); --button-hover: rgb(255 255 255 / .15);
+    --accent: #3584e4; --accent-fg: #81d0ff; --danger: #ff7b63; --ok: #78e9ab; --warn: #ffc252;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.5 var(--font-sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent-fg); text-decoration: none; }
+a:hover { text-decoration: underline; }
+main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem; }
+h1 { font-size: 1.4rem; margin: 0 0 1rem; }
+h2 { font-size: 1.15rem; margin: 0 0 .75rem; }
+.muted { color: var(--muted); }
+.error { color: var(--danger); }
+.inline { display: inline; margin: 0; }
+
+.topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: .5rem; padding: .75rem 1rem; background: var(--headerbar); border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 3px rgb(0 0 6 / .06); }
+.topbar .brand { font-weight: 700; color: var(--text); }
+.topbar .brand-subtitle { font-weight: 400; color: var(--muted); }
+.topbar nav { display: flex; align-items: center; gap: 1.25rem; }
+
+button, .button { font: inherit; font-weight: 700; padding: .35rem .9rem; border-radius: var(--radius);
+  cursor: pointer; border: 0; background: var(--button); color: var(--text); display: inline-block; }
+button:hover, .button:hover { background: var(--button-hover); text-decoration: none; }
+.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.primary:hover { background: var(--accent); filter: brightness(1.1); }
+.danger { color: var(--danger); }
+button.link { background: none; padding: 0; font-weight: 400; color: var(--accent-fg); }
+
+input, select, textarea { font: inherit; padding: .45rem .6rem; border: 1px solid var(--border);
+  border-radius: var(--radius); background: var(--bg); color: var(--text); width: 100%; }
+label { display: grid; gap: .3rem; margin-bottom: .9rem; font-weight: 500; }
+
+.card { background: var(--surface); border-radius: var(--card-radius); padding: 1.5rem;
+  box-shadow: 0 0 0 1px var(--border), 0 1px 3px rgb(0 0 6 / .08); }
+.login { max-width: 360px; margin: 10vh auto 0; }
+.login button { width: 100%; }
+
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  flex-wrap: wrap; margin-bottom: 1rem; }
+
+table.files { width: 100%; border-collapse: collapse; background: var(--surface);
+  border-radius: var(--card-radius); overflow: hidden; box-shadow: 0 0 0 1px var(--border), 0 1px 3px rgb(0 0 6 / .08); }
+.files th, .files td { padding: .55rem .8rem; text-align: left; border-bottom: 1px solid var(--border); }
+.files th { font-size: .8rem; font-weight: 700; color: var(--muted); }
+.files tbody tr:last-child td { border-bottom: 0; }
+.files tbody tr:hover { background: var(--button); }
+.files .num { text-align: right; white-space: nowrap; }
+.files .name { overflow-wrap: anywhere; }
+.files .actions { text-align: right; white-space: nowrap; }
+.icon { width: 24px; height: 24px; vertical-align: middle; margin: -2px .6rem 0 0; }
+
+.search { flex: 1; max-width: 32rem; }
+/* A text box with fixed text after it, e.g. the ".txt" of a new note's name */
+.input-suffix { display: flex; align-items: center; gap: .4rem; font-weight: 400; }
+.input-suffix input { flex: 1; min-width: 0; }
+/* Tags page: the count and button columns fit their content; the tag gets the rest */
+.tag-list .num, .tag-list .actions { width: 1%; }
+
+/* Tags: pills under a note's name, and in the dialog's tag editor */
+.tags { display: flex; flex-wrap: wrap; gap: .3rem; }
+.listing .tags { margin: .3rem 0 0 calc(24px + .6rem); }
+.tag { font-size: .75rem; padding: .1rem .55rem; border-radius: 999px; background: var(--button);
+  color: var(--text); display: inline-flex; align-items: center; gap: .25rem; white-space: nowrap; }
+a.tag:hover { background: var(--button-hover); text-decoration: none; }
+.tag-remove { background: none; padding: 0 .1rem; line-height: 1; font-weight: 400; color: var(--muted); }
+.tag-remove:hover { background: none; color: var(--danger); }
+.tag-editor { margin-bottom: 1rem; }
+.tag-add { display: flex; gap: .5rem; margin-top: .6rem; }
+.tag-add input { min-width: 0; flex: 1; }
+.tag-editor .error, .tag-editor .moved { margin: .5rem 0 0; }
+
+dialog { border: 0; border-radius: var(--card-radius); box-shadow: 0 0 0 1px var(--border), 0 8px 24px rgb(0 0 0 / .25); padding: 0; width: min(520px, 92vw);
+  background: var(--surface); color: var(--text); }
+dialog:has(.note) { width: min(900px, 94vw); }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+.dialog-body { padding: 1.5rem; }
+.dialog-actions { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap;
+  gap: .75rem; margin-top: 1rem; }
+.dialog-body .filename { overflow-wrap: anywhere; margin: 0; }
+.dialog-body .path { font-family: var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+
+.note-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.note-head + .muted { margin: .25rem 0 .75rem; }
+/* View / Edit switch: two joined buttons */
+.segmented { display: inline-flex; flex: none; }
+.segmented button { border-radius: 0; }
+.segmented button:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+.segmented button:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+/* View: the browser's own text/plain rendering. Edit: a plain textarea. */
+.note-frame, .note-editor { display: block; width: 100%; height: 60vh; border: 1px solid var(--border);
+  border-radius: var(--radius); }
+.note-editor { font: .9rem/1.5 var(--font-mono); tab-size: 4; resize: vertical; padding: .6rem .75rem; }
+.editor-status { font-size: .85rem; }
+/* Pushes what follows to the right, e.g. Delete apart from Close/Save */
+.dialog-actions .push { margin-right: auto; }
+
+@media (max-width: 600px) {
+  .files .hide-mobile { display: none; }
+  /* max-width: 0 lets the name column shrink below its text; width: 100% gives it the rest */
+  .listing td.name { max-width: 0; width: 100%; white-space: nowrap; }
+  .listing td.name a.note-link { display: inline-flex; max-width: 100%; align-items: center; }
+  .listing .stem { overflow: hidden; text-overflow: ellipsis; }
+  .listing .tags { margin-left: 0; }
+  .note-frame, .note-editor { height: 55vh; }
+}

@@ -1,0 +1,25 @@
+{% from "partials/_note_delete.html" import delete_button %}
+<div class="dialog-body note">
+  {% set mode = "edit" %}{% include "partials/_note_head.html" %}
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  {% if content is not none %}
+  <form id="note-editor-form" class="editor" hx-put="{{ url_for('notes.save', note_id=note.id) }}" hx-target="#note-dialog">
+    <input type="hidden" name="version" value="{{ note.version }}">
+    {# The newline after the tag is dropped by HTML parsing, so a leading newline in the note survives #}
+    <textarea name="content" class="note-editor" spellcheck="false" autofocus aria-label="Note text">
+{{ content }}</textarea>
+  </form>
+  {# Outside the form, so Delete doesn't send the note's text along; Save points back at it #}
+  <div class="dialog-actions">
+    {{ delete_button(note) }}
+    <span class="editor-status muted push"><span data-cursor>Ln 1, Col 1</span> · Ctrl+S saves</span>
+    <button type="button" data-close-dialog>Cancel</button>
+    <button type="submit" form="note-editor-form" class="primary">Save</button>
+  </div>
+  {% else %}
+  <div class="dialog-actions">
+    {{ delete_button(note, push=True) }}
+    <button data-close-dialog>Close</button>
+  </div>
+  {% endif %}
+</div>

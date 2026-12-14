@@ -1,0 +1,1 @@
+{% if removed_dirs %}<p class="muted moved">Removed empty {{ "folder" if removed_dirs|length == 1 else "folders" }}: {{ removed_dirs|sort|join(", ") }}</p>{% endif %}

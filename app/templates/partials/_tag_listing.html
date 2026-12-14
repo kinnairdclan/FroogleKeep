@@ -1,0 +1,18 @@
+<title>{{ q ~ " · " if q }}Tags · FroogleKeep</title>
+<table class="files tag-list">
+  <thead><tr><th>Tag</th><th class="num">Notes</th><th></th></tr></thead>
+  <tbody>
+  {% for tag, count in tags %}
+    <tr>
+      <td><span class="tag">{{ tag }}</span></td>
+      <td class="num">{{ count }}</td>
+      <td class="actions"><a class="button" href="{{ url_for('notes.index', q=tag) }}">View Notes</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="3" class="muted">
+      {%- if q %}No tags match “{{ q }}”.
+      {%- else %}No tags yet. Add them to a note from its View or Edit dialog.{% endif -%}
+    </td></tr>
+  {% endfor %}
+  </tbody>
+</table>

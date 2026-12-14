@@ -1,0 +1,36 @@
+services:
+  frooglekeep:
+    build:
+      context: .
+      args:
+        UID: ${UID:-1000}   # set UID/GID in your shell or .env to match the owner of ./data
+        GID: ${GID:-1000}
+    ports:
+      - "8000:8000"
+    # Every setting is listed here. Each takes its value from .env (or your shell)
+    # when set there; you can also replace any ${...} with a literal value.
+    # In literal values written here, escape "$" as "$$" (password hashes contain "$").
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-}
+      FROOGLEKEEP_USERNAME: ${FROOGLEKEEP_USERNAME:-}
+      FROOGLEKEEP_PASSWORD_HASH: ${FROOGLEKEEP_PASSWORD_HASH:-}
+      FROOGLEKEEP_SUBTITLE: ${FROOGLEKEEP_SUBTITLE:-}
+      FROOGLEKEEP_TRUST_PROXY: ${FROOGLEKEEP_TRUST_PROXY:-0}
+      FROOGLEKEEP_SECURE_COOKIES: ${FROOGLEKEEP_SECURE_COOKIES:-0}
+      FROOGLEKEEP_ROOT: /data   # where the volume below is mounted inside the container
+    volumes:
+      - ./data:/data             # the notes folder (.txt files); read-write, the editor saves here
+      - instance:/app/instance   # SQLite database of notes and their tags
+    # Hardening: non-root (set in Dockerfile), immutable root filesystem,
+    # no Linux capabilities, no setuid privilege escalation.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  instance:

@@ -1,0 +1,32 @@
+<title>{{ q ~ " · " if q }}FroogleKeep</title>
+<table class="files listing notes">
+  <thead><tr><th>Name</th><th class="num hide-mobile">Size</th><th class="hide-mobile">Modified</th><th class="hide-mobile"></th></tr></thead>
+  <tbody>
+  {% for n in notes %}
+    <tr>
+      <td class="name">
+        {# Without JS the link opens the file itself; with it, the note dialog #}
+        <a class="note-link" href="{{ raw_url(n) }}" title="{{ n.rel_path }}"
+           hx-get="{{ url_for('notes.view', note_id=n.id) }}" hx-target="#note-dialog">
+          {#- -#}<img class="icon" src="{{ url_for('static', filename='icons/text-x-generic.svg') }}" alt="" width="24" height="24">
+          {#- Just the name: the folder and ".txt" are in the tooltip -#}
+          <span class="stem">{{ split_name(n.name)[0] }}</span></a>
+        {% if n.tags %}
+        <div class="tags">{% for t in n.tags %}<a class="tag" href="{{ url_for('notes.index', q=t) }}">{{ t }}</a>{% endfor %}</div>
+        {% endif %}
+      </td>
+      <td class="num hide-mobile">{{ n.size|filesize }}</td>
+      <td class="hide-mobile">{{ n.mtime|datetime }}</td>
+      <td class="actions hide-mobile">
+        <button hx-get="{{ url_for('notes.view', note_id=n.id) }}" hx-target="#note-dialog">View</button>
+        <button hx-get="{{ url_for('notes.edit', note_id=n.id) }}" hx-target="#note-dialog">Edit</button>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="muted">
+      {%- if q %}No notes match “{{ q }}”.
+      {%- else %}No notes yet. Use “New note”, or put .txt files in the notes folder.{% endif -%}
+    </td></tr>
+  {% endfor %}
+  </tbody>
+</table>

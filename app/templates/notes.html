@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="toolbar">
+  {# A plain GET form, so search works without JS too; htmx filters as you type #}
+  <form method="get" action="{{ url_for('notes.index') }}" class="search" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search file names and tags"
+           aria-label="Search notes" autocomplete="off" autofocus
+           hx-get="{{ url_for('notes.index') }}" hx-trigger="input changed delay:250ms, search"
+           hx-target="#listing" hx-replace-url="true">
+  </form>
+  <button class="primary" hx-get="{{ url_for('notes.new') }}" hx-target="#note-dialog">New note</button>
+</div>
+<div id="listing">{% include "partials/_listing.html" %}</div>
+<dialog id="note-dialog"></dialog>
+{% endblock %}

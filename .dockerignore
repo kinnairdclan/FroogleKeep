@@ -1,0 +1,10 @@
+.venv
+**/__pycache__
+.pytest_cache
+instance
+tests
+data
+.env
+.git
+.woodpecker.yml
+.coveragerc

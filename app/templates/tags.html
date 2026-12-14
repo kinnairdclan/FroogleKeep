@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Tags · FroogleKeep{% endblock %}
+{% block content %}
+<div class="toolbar">
+  {# Same as the notes search, but it only filters the tags below #}
+  <form method="get" action="{{ url_for('notes.tags') }}" class="search" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search tags"
+           aria-label="Search tags" autocomplete="off" autofocus
+           hx-get="{{ url_for('notes.tags') }}" hx-trigger="input changed delay:250ms, search"
+           hx-target="#tag-listing" hx-replace-url="true">
+  </form>
+</div>
+<div id="tag-listing">{% include "partials/_tag_listing.html" %}</div>
+{% endblock %}

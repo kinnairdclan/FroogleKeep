@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+
+# Secrets: any .env variant except the template
+.env
+.env.*
+!.env.example
+
+# Notes and the notes/tags database, incl. backups
+data/
+instance/
+*.db
+*.sqlite
+*.sqlite3

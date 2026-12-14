@@ -1,0 +1,12 @@
+{# Title row of the note dialog, with the View / Edit switch; expects `note`, `mode` #}
+<div class="note-head">
+  <h2 class="filename">{{ note.rel_path }}</h2>
+  <div class="segmented" role="group" aria-label="Mode">
+    <button {% if mode == "view" %}class="primary" aria-pressed="true"{% else %}aria-pressed="false" data-leave-editor{% endif %}
+            hx-get="{{ url_for('notes.view', note_id=note.id) }}" hx-target="#note-dialog">View</button>
+    <button {% if mode == "edit" %}class="primary" aria-pressed="true"{% else %}aria-pressed="false"{% endif %}
+            hx-get="{{ url_for('notes.edit', note_id=note.id) }}" hx-target="#note-dialog">Edit</button>
+  </div>
+</div>
+<p class="muted">{{ note.size|filesize }} · Modified {{ note.mtime|datetime }}</p>
+{% include "partials/_tags.html" %}

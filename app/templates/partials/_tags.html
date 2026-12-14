@@ -1,0 +1,19 @@
+<div class="tag-editor">
+  <div class="tags">
+    {%- for t in note.tags %}
+    <span class="tag">{{ t }}<button type="button" class="tag-remove" aria-label="Remove tag {{ t }}"
+      hx-delete="{{ url_for('notes.remove_tag', note_id=note.id, tag=t) }}"
+      hx-target="closest .tag-editor" hx-swap="outerHTML">×</button></span>
+    {%- else %}<span class="muted">No tags</span>{% endfor -%}
+  </div>
+  <form class="tag-add" hx-post="{{ url_for('notes.add_tags', note_id=note.id) }}"
+        hx-target="closest .tag-editor" hx-swap="outerHTML">
+    {# Tab completes the tag being typed from these (app.js); no suggestion dropdown #}
+    <input name="tags" placeholder="Add tags, comma-separated" aria-label="Add tags" autocomplete="off"
+           data-tags='{{ known_tags()|reject("in", note.tags)|list|tojson }}'>
+    <button type="submit">Add</button>
+  </form>
+  {% if moved %}<p class="muted moved">Moved to {{ note.rel_path }}</p>{% endif %}
+  {% include "partials/_removed_dirs.html" %}
+  {% if tag_error %}<p class="error">{{ tag_error }}</p>{% endif %}
+</div>

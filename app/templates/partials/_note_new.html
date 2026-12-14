@@ -1,0 +1,17 @@
+<div class="dialog-body">
+  <h2>New note</h2>
+  <form hx-post="{{ url_for('notes.create') }}" hx-target="#note-dialog">
+    <label>File name
+      {# ".txt" is added for you; typing it as well doesn't double it #}
+      <span class="input-suffix">
+        <input name="name" value="{{ name }}" maxlength="{{ max_name }}" placeholder="shopping-list"
+               required autofocus autocomplete="off"><span class="muted">.txt</span>
+      </span>
+    </label>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    <div class="dialog-actions">
+      <button type="button" data-close-dialog>Cancel</button>
+      <button type="submit" class="primary">Create</button>
+    </div>
+  </form>
+</div>

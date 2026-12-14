@@ -1,0 +1,11 @@
+<div class="dialog-body">
+  {% if error %}
+  <h2>Couldn't delete</h2>
+  <p class="error">{{ error }}</p>
+  {% else %}
+  <h2>Note deleted</h2>
+  <p class="path">{{ rel_path }}</p>
+  {% include "partials/_removed_dirs.html" %}
+  {% endif %}
+  <div class="dialog-actions"><button data-close-dialog autofocus>Close</button></div>
+</div>

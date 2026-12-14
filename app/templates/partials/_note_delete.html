@@ -1,0 +1,6 @@
+{# Deliberately tucked away at the bottom-left of the View/Edit dialogs #}
+{% macro delete_button(note, push=False) -%}
+<button type="button" class="danger{{ ' push' if push }}" hx-delete="{{ url_for('notes.delete', note_id=note.id) }}"
+        hx-target="#note-dialog"
+        hx-confirm="Delete {{ note.rel_path }}? The file is removed from disk; this can't be undone.">Delete</button>
+{%- endmacro %}
