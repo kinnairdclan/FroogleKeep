@@ -145,6 +145,7 @@ def test_view_dialog(auth_client, note_id):
     html = auth_client.get(f"/notes/{nid}").get_data(as_text=True)
     assert '<iframe class="note-frame" src="/notes/' in html
     assert f'/notes/{nid}/raw?v=' in html
+    assert '<a class="button primary" href="/notes/' in html and ">View in browser</a>" in html
     assert 'aria-pressed="true"' in html
     assert "tag-editor" not in html and "No tags" not in html and "Tags:" not in html  # untagged
 
