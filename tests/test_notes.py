@@ -1,7 +1,10 @@
+import errno
 import json
 import os
 
 import pytest
+
+from app import notes
 
 HX = {"HX-Request": "true"}
 
@@ -286,13 +289,15 @@ def test_delete_linked_note_keeps_its_target(auth_client, note_id, data_root):
     assert (data_root / "sub" / "deep.TXT").read_text() == "deep"
 
 
-def test_delete_failure_changes_nothing(auth_client, note_id, data_root):
+def test_delete_failure_changes_nothing(auth_client, note_id, data_root, monkeypatch):
     nid = note_id(G)
-    os.chmod(data_root / "Uncategorized", 0o555)  # can't remove files from it
-    try:
-        html = auth_client.delete(f"/notes/{nid}").get_data(as_text=True)
-    finally:
-        os.chmod(data_root / "Uncategorized", 0o755)
+
+    # Simulated rather than via chmod: CI runs tests as root, which ignores permissions
+    def denied(path):
+        raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), path)
+    monkeypatch.setattr(notes.os, "unlink", denied)
+    html = auth_client.delete(f"/notes/{nid}").get_data(as_text=True)
+    monkeypatch.undo()
     assert "Couldn't delete" in html and "Permission denied" in html
     assert (data_root / G).exists() and auth_client.get(f"/notes/{nid}").status_code == 200
 
