@@ -9,7 +9,7 @@
         <a class="note-link" href="{{ raw_url(n) }}" title="{{ n.rel_path }}"
            hx-get="{{ url_for('notes.view', note_id=n.id) }}" hx-target="#note-dialog">
           {#- -#}<img class="icon" src="{{ url_for('static', filename='icons/text-x-generic.svg') }}" alt="" width="24" height="24">
-          {#- Just the name: the folder and ".txt" are in the tooltip -#}
+          {#- Just the name: the folder and extension are in the tooltip -#}
           <span class="stem">{{ split_name(n.name)[0] }}</span></a>
         {% if n.tags %}
         <div class="tags">{% for t in n.tags %}<a class="tag" href="{{ url_for('notes.index', q=t) }}">{{ t }}</a>{% endfor %}</div>
@@ -25,7 +25,7 @@
   {% else %}
     <tr><td colspan="4" class="muted">
       {%- if q %}No notes match “{{ q }}”.
-      {%- else %}No notes yet. Use “New note”, or put .txt files in the notes folder.{% endif -%}
+      {%- else %}No notes yet. Use “New note”, or put .txt or .md files in the notes folder.{% endif -%}
     </td></tr>
   {% endfor %}
   </tbody>

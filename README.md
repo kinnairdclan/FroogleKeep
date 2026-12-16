@@ -1,6 +1,6 @@
 # FroogleKeep
 
-A small Flask + HTMX notes app. Notes are plain `.txt` files in a folder; you
+A small Flask + HTMX notes app. Notes are plain `.txt` or `.md` files in a folder; you
 log in, search them by file name or tag, and view or edit them in the browser.
 
 ## Run with Docker
@@ -30,7 +30,7 @@ own. The container user (`UID`/`GID`) must be able to write there.
 
 ## Notes
 
-- Every `.txt` file under the notes folder is a note, subfolders included. Files
+- Every `.txt` or `.md` file under the notes folder is a note, subfolders included. Files
   you add outside the app show up the next time the list loads. Dotfiles,
   dot-folders and symlinks leading outside the folder are ignored.
 - Each note is a database row pointing at its file, and tags hang off that row.
@@ -42,7 +42,7 @@ own. The container user (`UID`/`GID`) must be able to write there.
   back to `Uncategorized/` if it has none left. Moves never overwrite:
   a clashing name becomes `name (2).txt`. After a tag is removed, every
   empty folder is deleted (completely empty only: a folder holding any file,
-  even a non-note, is kept; dot-folders and symlinks are never touched). Untagged `.txt` files dropped loose in the top of the notes folder are
+  even a non-note, is kept; dot-folders and symlinks are never touched). Untagged notes dropped loose in the top of the notes folder are
   filed into `Uncategorized/` when the list next loads; files in subfolders stay
   where you put them. Symlinked notes are never moved. Because tags are folder
   names, they can't contain `/` or `\` or start with a dot.
@@ -56,7 +56,8 @@ own. The container user (`UID`/`GID`) must be able to write there.
 - **Tags** (top bar) lists every tag with how many notes use it. Its search
   filters the tags only. **View Notes** opens the notes list searched for that
   tag, which can also bring up notes whose file name contains it.
-- **View** shows the file exactly as the browser displays `text/plain`.
+- **View** shows the file exactly as the browser displays `text/plain`; Markdown
+  isn't rendered, you see the raw text.
   **Edit** is a plain textarea: Tab inserts a tab, Ctrl/Cmd+S saves, and closing
   with unsaved changes asks first. Saves are atomic (temp file, then rename). If
   the file changed on disk since you opened it, the save stops and asks you to
@@ -65,7 +66,7 @@ own. The container user (`UID`/`GID`) must be able to write there.
   (not in the list). After a confirmation it deletes the file from disk and the
   note's tags, then deletes any empty folders, as removing a tag does.
 - **New note** creates an empty `.txt` file. Type just the name; `.txt` is added
-  for you. Tags can be given here too: the first picks the folder, and with none
+  for you. End the name in `.md` to make a Markdown note instead. Tags can be given here too: the first picks the folder, and with none
   the note goes in `Uncategorized/`. After that, tags are added and removed in
   the **Edit** dialog only; **View** just lists their names beside the size and date.
 

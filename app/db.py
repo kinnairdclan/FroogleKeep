@@ -2,7 +2,7 @@ import sqlite3
 
 from flask import current_app, g
 
-# A note is a row pointing at a .txt file under the notes root; tags hang off the row.
+# A note is a row pointing at a .txt or .md file under the notes root; tags hang off the row.
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS notes (
     id         INTEGER PRIMARY KEY,

@@ -35,6 +35,17 @@ def test_lists_only_visible_txt_notes(auth_client):
     assert names(page) == ["sub/deep.TXT", G, W]
 
 
+def test_markdown_files_are_notes(auth_client, data_root, note_id):
+    (data_root / "sub" / "readme.md").write_text("# Title\n")
+    (data_root / "loose.MD").write_text("x")
+    (data_root / "sub" / "notes.markdown").write_text("not one")
+    assert listed(auth_client) == ["sub/deep.TXT", "sub/readme.md", G, "Uncategorized/loose.MD", W]
+    html = auth_client.get("/", headers=HX).get_data(as_text=True)
+    assert '<span class="stem">readme</span></a>' in html
+    resp = auth_client.get(f"/notes/{note_id('sub/readme.md')}/raw")
+    assert resp.mimetype == "text/plain" and resp.data == b"# Title\n"  # shown raw, not rendered
+
+
 def test_list_shows_bare_names(auth_client, data_root):
     (data_root / "Uncategorized" / "v1.2 notes.txt").write_text("x")
     html = auth_client.get("/").get_data(as_text=True)
@@ -330,7 +341,7 @@ def test_delete_unknown_note(auth_client):
 def test_new_form(auth_client):
     html = auth_client.get("/notes/new").get_data(as_text=True)
     assert 'name="name"' in html and 'hx-post="/notes"' in html
-    assert '<span class="muted">.txt</span>' in html and 'placeholder="shopping-list"' in html
+    assert '.txt</span>' in html and "Or type .md" in html and 'placeholder="shopping-list"' in html
 
 
 @pytest.mark.parametrize("typed, shown", [("groceries", "groceries"), ("groceries.txt", "groceries"),
@@ -342,7 +353,8 @@ def test_new_form_redisplays_name_without_txt(auth_client, typed, shown):
 
 
 @pytest.mark.parametrize("name, file", [("shopping", "shopping.txt"), ("  Plan.TXT ", "Plan.TXT"),
-                                        ("todo.md", "todo.md.txt")])
+                                        ("todo.md", "todo.md"),
+                                        ("README.MD", "README.MD"), ("v1.md.bak", "v1.md.bak.txt")])
 def test_create_in_uncategorized(auth_client, data_root, name, file):
     html = auth_client.post("/notes", data={"name": name}).get_data(as_text=True)
     assert (data_root / "Uncategorized" / file).read_text() == ""

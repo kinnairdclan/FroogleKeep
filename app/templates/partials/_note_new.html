@@ -2,10 +2,10 @@
   <h2>New note</h2>
   <form hx-post="{{ url_for('notes.create') }}" hx-target="#note-dialog">
     <label>File name
-      {# ".txt" is added for you; typing it as well doesn't double it #}
+      {# ".txt" is added for you; typing it as well doesn't double it, and a name ending in ".md" stays Markdown #}
       <span class="input-suffix">
         <input name="name" value="{{ name }}" maxlength="{{ max_name }}" placeholder="shopping-list"
-               required autofocus autocomplete="off"><span class="muted">.txt</span>
+               required autofocus autocomplete="off"><span class="muted" title="Or type .md for a Markdown note">.txt</span>
       </span>
     </label>
     <label>Tags <span class="muted">(optional, comma-separated; the first one is the folder)</span>

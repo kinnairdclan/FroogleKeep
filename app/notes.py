@@ -12,7 +12,8 @@ from .db import get_db
 
 bp = Blueprint("notes", __name__)
 
-NOTE_EXT = ".txt"
+NOTE_EXT = ".txt"  # added to a new note's name when it has none of NOTE_EXTS
+NOTE_EXTS = (".txt", ".md")  # Markdown is shown as plain text too, never rendered
 # Notes without tags live here; a tagged note lives in the folder of its first tag
 UNCATEGORIZED = "Uncategorized"
 MAX_NAME = 128
@@ -34,7 +35,7 @@ def _root():
 
 
 def _is_note_file(rel):
-    return rel.lower().endswith(NOTE_EXT)
+    return rel.lower().endswith(NOTE_EXTS)
 
 
 def _note_files():
@@ -233,7 +234,7 @@ def index():
 # ---- create ----------------------------------------------------------------
 
 def _new_form(name="", error=None, tags=""):
-    if _is_note_file(name):  # shown beside the box already
+    if name.lower().endswith(NOTE_EXT):  # shown beside the box already
         name = name[:-len(NOTE_EXT)]
     return render_template("partials/_note_new.html", name=name, tags=tags, error=error,
                            max_name=MAX_NAME)
